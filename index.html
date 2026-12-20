@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Enclave Roleplay Launcher</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#02061c;color:#e8f5f2;font-family:'Segoe UI',Arial,sans-serif;cursor:default;user-select:none;-webkit-user-select:none}input{user-select:text;-webkit-user-select:text}
+body{position:relative}
+#stage{position:absolute;left:0;top:0;width:1180px;height:660px;overflow:hidden;background:#02061c;-ms-transform-origin:0 0;transform-origin:0 0}
+#fillbg{position:absolute;left:0;top:0;width:100%;height:100%;background-size:100% 100%;background-repeat:no-repeat;background-color:#02061c}
+#bg{position:absolute;left:0;top:-2px;width:1180px;height:664px}
+#shade{position:absolute;left:0;top:0;width:1180px;height:660px;background:-ms-linear-gradient(left,rgba(2,6,28,.18) 0%,rgba(2,6,28,0) 55%,rgba(2,6,28,.3) 100%);background:linear-gradient(90deg,rgba(2,6,28,.18) 0%,rgba(2,6,28,0) 55%,rgba(2,6,28,.3) 100%)}
+svg.scene{position:absolute;left:0;top:0}
+header{position:absolute;left:0;top:0;width:1180px;height:66px;border-bottom:1px solid #0f3a4a;background:rgba(2,6,28,.62)}
+.brand{position:absolute;left:26px;top:13px;height:40px}
+.brand svg{position:absolute;left:0;top:2px}
+.brand b{position:absolute;left:46px;top:4px;font-size:16px;letter-spacing:2px;color:#fff;font-weight:800}
+.brand i{position:absolute;left:46px;top:25px;font-size:8px;letter-spacing:4px;color:#2a9cff;font-style:normal;font-weight:700}
+.sep{position:absolute;left:176px;top:16px;width:1px;height:34px;background:#12485a}
+nav a{position:absolute;top:24px;font-size:13px;font-weight:700;letter-spacing:1.5px;color:#8fb0b8;cursor:pointer;transition:color .2s}
+nav a:after{content:"";position:absolute;left:0;bottom:-8px;height:2px;width:0;background:#1fe08a;transition:width .25s}
+nav a:hover{color:#fff}nav a.lk:hover:after{width:100%}
+nav a.on{color:#fff}
+.uline{position:absolute;left:207px;top:64px;width:72px;height:2px;background:#2a8cff}
+.badge{position:absolute;top:26px;font-size:8px;letter-spacing:1px;color:#8fd8e8;border:1px solid #2a6a7a;border-radius:9px;padding:2px 7px}
+.ctl{position:absolute;top:20px;color:#8fb0b8;font-size:18px;cursor:pointer;width:24px;text-align:center;transition:transform .3s,color .2s}
+.ctl:hover{color:#fff}#gear:hover{transform:rotate(90deg)}#cl:hover{transform:scale(1.25);color:#ff6b7a}#mn:hover{transform:translateY(2px)}
+.soc{position:absolute;left:16px;top:203px;width:56px;background:rgba(4,18,26,.85);border:1px solid #0f3a4a;border-radius:16px;padding:8px}
+.soc div{width:38px;height:38px;margin-bottom:9px;border-radius:10px;cursor:pointer;position:relative;transition:transform .18s,box-shadow .18s}
+.soc div:last-child{margin-bottom:0}.soc div svg{position:absolute;left:9px;top:9px}
+.soc div:hover{transform:translateX(4px) scale(1.12);box-shadow:0 0 16px rgba(42,156,255,.55)}
+.tag{position:absolute;left:114px;top:226px;text-shadow:0 1px 6px #000;font-size:12px;letter-spacing:4px;color:#7fb4c4;font-weight:600}
+.tag u{display:inline-block;width:32px;height:2px;background:#2a8cff;vertical-align:middle;margin-right:14px;text-decoration:none}
+.logo{position:absolute;left:104px;top:190px}
+.rp{position:absolute;left:116px;top:333px;font-size:34px;font-weight:900;font-style:italic;letter-spacing:17px;color:#2a9cff}
+.sub{position:absolute;left:114px;top:352px;font-size:16px;color:#a9c8cc}
+.pill{position:absolute;left:114px;top:474px;height:40px;padding:0 24px 0 18px;line-height:38px;background:rgba(4,18,26,.9);border:1px solid #0f3a4a;border-radius:22px;font-size:13px;letter-spacing:1.5px;font-weight:700}
+.pill b{font-size:19px;font-style:italic;margin:0 8px 0 4px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#1fe08a;margin-right:7px;vertical-align:middle}
+.panel{position:absolute;left:859px;top:338px;width:298px;height:298px;background:rgba(4,18,26,.92);border:1px solid #0f4a5c;border-radius:20px;padding:20px 18px}
+.panel label{display:block;font-size:10px;letter-spacing:2.5px;color:#7fb4c4;font-weight:700;margin-bottom:9px}
+.in{height:40px;background:#071c27;border:1px solid #12485a;border-radius:11px;margin-bottom:18px;position:relative;transition:border-color .2s}
+.in:hover,.in:focus-within{border-color:#2a8cff}
+.in svg{position:absolute;left:12px;top:12px}
+.in input{position:absolute;left:38px;top:0;width:240px;height:38px;background:transparent;border:0;outline:0;color:#fff;font-size:14px}
+.srv{height:42px;background:#071c27;border:1px solid #12485a;border-radius:11px;margin-bottom:10px;position:relative}
+.srv span.n{position:absolute;left:12px;top:9px;font-size:12px;font-weight:800;letter-spacing:.5px}
+.srv span.c{position:absolute;right:12px;top:9px;font-size:12px;font-weight:800}
+.bar{position:absolute;left:12px;right:12px;bottom:6px;height:3px;background:#12485a;border-radius:2px}.bar i{display:block;height:3px;width:0;background:#2a8cff;border-radius:2px;transition:width .6s}
+#st{font-size:11px;color:#8fb0b8;height:16px;margin-bottom:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#st.err,.err{color:#ff8a8a}
+.track{height:3px;background:#0f3a4a;border-radius:2px;margin-bottom:14px}
+#go,#inst{width:100%;height:48px;border:0;border-radius:12px;background:linear-gradient(90deg,#2a7bff,#17c8a0);color:#fff;font-weight:900;font-style:italic;letter-spacing:4px;cursor:pointer;font-size:15px;transition:transform .15s,box-shadow .2s}
+#go:hover,#inst:hover{background:linear-gradient(90deg,#4a90ff,#2be0b4);transform:translateY(-2px) scale(1.02);box-shadow:0 8px 24px rgba(31,224,138,.35)}
+#go:active,#inst:active{transform:scale(.98)}#go:disabled,#inst:disabled{opacity:.55;transform:none;box-shadow:none;cursor:default}
+.ft{position:absolute;left:18px;bottom:18px;font-size:11px;color:#7fb4c4;line-height:17px;letter-spacing:.5px}
+.ft b{color:#cfe8e8;letter-spacing:1.5px}
+/* instalação */
+#pInst{display:none}
+.ib{font-size:14px;font-weight:900;letter-spacing:1.5px;color:#ffb74a;margin-bottom:4px}
+.idesc{font-size:11px;line-height:15px;color:#a9c8cc;margin-bottom:9px}
+.ipath{height:32px;line-height:30px;background:#071c27;border:1px solid #12485a;border-radius:9px;padding:0 10px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.lnk{display:inline-block;font-size:11px;color:#2a9cff;cursor:pointer;text-decoration:underline;margin-bottom:6px}.lnk:hover{color:#fff}
+#ist{font-size:11px;color:#8fb0b8;height:16px;margin-bottom:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#ist.err{color:#ff8a8a}
+.track i{display:block;height:3px;width:0;background:#1fe08a;border-radius:2px}
+#pPlay{display:block}
+.mxb{display:inline-block;width:11px;height:11px;border:2px solid currentColor;margin-top:4px}
+.ft .dot.off{background:#ff9d3a}
+/* painel de configurações */
+#ov{position:absolute;left:0;top:0;width:1180px;height:660px;background:rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:50}
+#ov.show{opacity:1;visibility:visible}
+#cfg{position:absolute;top:16px;right:-420px;width:380px;height:628px;background:#08141d;border:2px solid #e8f5f2;border-radius:18px;z-index:60;transition:right .3s ease;overflow:hidden}
+#cfg.open{right:16px}
+.ch{height:70px;padding:0 24px;border-bottom:1px solid #12303c;line-height:70px;font-size:18px;font-weight:700;position:relative}
+.ch .x{position:absolute;right:24px;top:0;font-size:16px;cursor:pointer;color:#cfe8e8;transition:transform .2s,color .2s}.ch .x:hover{transform:rotate(90deg);color:#ff6b7a}
+.cb{position:absolute;top:71px;bottom:44px;left:0;right:0;overflow-y:auto;padding:14px 24px;-ms-overflow-style:-ms-autohiding-scrollbar}
+.cb h4{font-size:13px;font-weight:700;margin-bottom:12px;color:#e8f5f2}
+.cb hr{border:0;border-top:1px solid #12303c;margin:11px 0}
+.path{height:44px;border:1px solid #12485a;border-radius:8px;background:#071c27;line-height:42px;padding:0 14px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:10px}
+.btn{width:100%;height:36px;border:1px solid #12485a;border-radius:8px;background:#0a1d29;color:#fff;font-weight:700;font-size:12px;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
+.btn:hover{background:#12384a;border-color:#2a8cff;transform:translateY(-1px)}.btn:active{transform:scale(.98)}
+.mut{font-size:12px;color:#8fb0b8;margin-top:10px;line-height:1.5}.sm{font-size:11px}
+.tr{height:34px;line-height:34px;font-size:13px;font-weight:600;position:relative}
+.sw{position:absolute;right:0;top:7px;width:34px;height:20px;border-radius:10px;background:#3a4650;cursor:pointer;transition:background .2s}
+.sw i{position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#e8f5f2;transition:left .2s}
+.sw.on{background:#2a7bff}.sw.on i{left:17px}.sw:hover{box-shadow:0 0 10px rgba(42,156,255,.5)}
+.row{height:38px;line-height:38px;font-size:13px;font-weight:600;cursor:pointer;border-radius:8px;padding-left:4px;transition:background .2s,padding-left .2s,color .2s}
+.row:hover{background:#0e2a39;padding-left:12px;color:#1fe08a}
+.row .ic{display:inline-block;width:26px;color:#8fb0b8}
+.cf{position:absolute;left:0;right:0;bottom:0;height:44px;line-height:44px;padding:0 24px;border-top:1px solid #12303c;font-size:11px;color:#8fb0b8;background:#08141d}
+/* nota de atualização */
+#mo{position:absolute;left:0;top:0;width:1180px;height:660px;background:rgba(0,0,0,.7);z-index:80;display:none}
+.mb{position:absolute;left:380px;top:150px;width:420px;background:#08141d;border:1px solid #1d6a7a;border-radius:18px;padding:26px 28px}
+.mt{font-size:19px;font-weight:800}.ms{font-size:12px;color:#2a9cff;margin:4px 0 14px;letter-spacing:1px;font-weight:700}
+.mb ul{margin:0 0 20px 18px;font-size:14px;line-height:1.7;color:#d6ecec}
+.mb button{width:100%;height:42px;border:0;border-radius:10px;background:linear-gradient(90deg,#2a7bff,#17c8a0);color:#fff;font-weight:800;letter-spacing:3px;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.mb button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(31,224,138,.3)}
+
+header{-webkit-app-region:drag}
+.ctl,nav a,.badge,.brand{-webkit-app-region:no-drag}
+body.modal header{-webkit-app-region:no-drag}
+.ctl{z-index:5}
+img{-webkit-user-drag:none}
+</style></head><body>
+<div id="fillbg"></div>
+<div id="stage">
+<img id="bg" src="bg.jpg" width="1180" height="664"><div id="shade"></div>
+<header id="hd">
+<div class="brand"><svg width="38" height="38" viewBox="0 0 38 38"><polygon points="19,2 35,11 35,27 19,36 3,27 3,11" fill="#0a2a3a" stroke="#2a9cff" stroke-width="2"/><polygon points="9,26 16,15 20,21 24,16 30,26" fill="#1fe08a"/></svg><b>ENCLAVE</b><i>ROLEPLAY</i></div>
+<div class="sep"></div>
+<nav><a class="on" style="left:207px">INÍCIO</a><a id="rg" class="lk" style="left:296px">REGRAS</a><a style="left:395px;cursor:default">LOJA</a></nav>
+<div class="uline"></div><div class="badge" style="left:446px">EM BREVE</div>
+<div class="ctl" id="gear" style="left:1010px" title="Configurações">&#9881;</div><div class="ctl" id="mn" style="left:1051px" title="Minimizar">&#8211;</div><div class="ctl" id="mx" style="left:1091px" title="Tela cheia"><span class="mxb"></span></div><div class="ctl" id="cl" style="left:1131px" title="Fechar">&#10005;</div>
+</header>
+<div class="soc">
+<div id="s_instagram" style="background:#3b2a12"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#f5a742" stroke-width="1.8"><rect x="2" y="2" width="16" height="16" rx="5"/><circle cx="10" cy="10" r="3.6"/><circle cx="14.8" cy="5.2" r=".6" fill="#f5a742"/></svg></div>
+<div id="s_discord" style="background:#1a2a5a"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 5c2-1.5 4-2 7-2s5 .5 7 2c1.5 3 2 6 1.5 10-1.5 1-3 1.6-4.5 2l-1-2c-2 .5-4 .5-6 0l-1 2c-1.5-.4-3-1-4.5-2C1 11 1.5 8 3 5z" fill="#7a8cff"/><circle cx="7.3" cy="10.5" r="1.5" fill="#1a2a5a"/><circle cx="12.7" cy="10.5" r="1.5" fill="#1a2a5a"/></svg></div>
+<div id="s_whatsapp" style="background:#0f4a28"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#2fe070" stroke-width="1.8"><path d="M10 2a8 8 0 0 0-6.8 12.1L2 18l4-1.1A8 8 0 1 0 10 2z"/><path d="M7.2 7c0 3 2.8 5.8 5.8 5.8l1-1.6-2-.9-.8.8C9.8 10.7 9.3 10.2 8.9 9.4l.8-.8-.9-2z" fill="#2fe070" stroke="none"/></svg></div>
+</div>
+<div class="tag"><u></u>SERVIDOR DE ROLEPLAY</div>
+<div class="pill"><span class="dot"></span><b id="pc">--</b>JOGADORES ONLINE</div>
+<div class="panel">
+<div id="pInst">
+<div class="ib">JOGO NÃO INSTALADO</div>
+<div class="idesc">Instale a data original do Enclave Roleplay para começar a jogar.</div>
+<label>PASTA DE INSTALAÇÃO</label>
+<div class="ipath" id="ipath"></div><span class="lnk" id="ichg">alterar pasta</span>
+<div id="ist">Clique em instalar para baixar o jogo.</div><div class="track"><i id="ipb"></i></div>
+<button id="inst">&#8681; INSTALAR JOGO</button>
+<div style="margin-top:7px;text-align:center"><span class="lnk" id="iown">Já tenho o GTA/SAMP, escolher pasta</span></div>
+</div>
+<div id="pPlay">
+<label>NICK DO JOGADOR</label>
+<div class="in"><svg width="16" height="16" viewBox="0 0 16 16" fill="#2a9cff"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3 3-5 6-5s6 2 6 5z"/></svg><input id="nick" maxlength="20" placeholder="Digite seu nick"></div>
+<label>SERVIDOR</label>
+<div class="srv"><span class="n" id="sn"></span><span class="c"><span class="dot"></span><span id="sc">--/--</span></span><div class="bar"><i id="pb"></i></div></div>
+<div id="st">Pronto para jogar</div><div class="track"></div>
+<button id="go">&#9654; JOGAR</button>
+</div>
+</div>
+<div class="ft"><span class="dot" id="ftd"></span><b id="ftt">JOGO ATUALIZADO</b><br><span id="ftv"></span></div>
+
+<div id="ov"></div>
+<div id="cfg">
+<div class="ch">Configurações<span class="x" id="cx">&#10005;</span></div>
+<div class="cb">
+<h4>Pasta do jogo</h4>
+<div class="path" id="gp"></div>
+<button class="btn" id="pick">ESCOLHER PASTA</button>
+<p class="mut" id="cfgst">Pronto para jogar.</p>
+<hr>
+<div class="tr">Iniciar com o Windows<div class="sw" id="sw1"><i></i></div></div>
+<div class="tr">Discord Rich Presence<div class="sw" id="sw2"><i></i></div></div>
+<p class="mut sm">Abra o Discord no computador.</p>
+<hr>
+<h4>Manutenção</h4>
+<div class="row" id="r_upd"><span class="ic">&#8681;</span>Buscar atualizações</div>
+<div class="row" id="r_fix"><span class="ic">&#8635;</span>Reparar arquivos (reinstalar a data)</div>
+<div class="row" id="r_dia"><span class="ic">&#9993;</span>Enviar diagnóstico</div>
+<div class="row" id="r_log"><span class="ic">&#9776;</span>Ver logs (abre a pasta)</div>
+<div class="row" id="r_lnk"><span class="ic">&#10549;</span>Criar atalho na área de trabalho</div>
+<p class="mut sm" id="mst"></p>
+<p class="mut sm">Quando a data do jogo é atualizada, o launcher avisa a administração (nick, versão da data, data e hora).</p>
+</div>
+<div class="cf" id="cver"></div>
+</div>
+<div id="mo"><div class="mb"><div class="mt">Nota de atualização</div><div class="ms" id="mv"></div><ul id="ml"></ul><button id="mok">ENTENDI</button></div></div>
+</div>
+<script src="renderer.js"></script></body></html>

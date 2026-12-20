@@ -1,0 +1,3 @@
+Suba TODOS estes arquivos na raiz do repositorio (sem pastas).
+Depois: Add file > Create new file, nome:  .github/workflows/build.yml  e cole o conteudo de build.yml.
+Actions > Gerar Enclave Launcher > Run workflow. Baixe em Artifacts.
