@@ -44,10 +44,12 @@ function openCfg() { refreshPath(); modal(true); $('ov').className = 'show'; $('
 function closeCfg() { modal(false); $('ov').className = ''; $('cfg').className = ''; }
 $('gear').onclick = openCfg; $('cx').onclick = closeCfg; $('ov').onclick = closeCfg;
 function pickFolder() {
-  call('pickFolder', 'Selecione a pasta do GTA San Andreas').then(function (p) {
+  call('pickFolder', { title: 'Selecione a pasta do GTA San Andreas (a que tem o samp.exe)', def: rd('gta') || 'C:\\' }).then(function (p) {
     if (!p) return;
-    if (!sampOk(p)) { $('cfgst').innerHTML = 'samp.exe não encontrado nessa pasta.'; $('cfgst').className = 'mut err'; st('samp.exe não encontrado nessa pasta.', true); return; }
-    wr('gta', p); log('GAME', 'pasta do jogo escolhida: ' + p); refreshPath(); refreshState(); $('cfgst').innerHTML = 'Pronto para jogar.'; $('cfgst').className = 'mut'; st('Pasta do GTA salva');
+    function bad() { $('cfgst').innerHTML = 'samp.exe não encontrado nessa pasta.'; $('cfgst').className = 'mut err'; st('samp.exe não encontrado nessa pasta.', true); }
+    function ok(d) { wr('gta', d); log('GAME', 'pasta do jogo escolhida: ' + d); refreshPath(); refreshState(); $('cfgst').innerHTML = 'Pronto para jogar.'; $('cfgst').className = 'mut'; st('Pasta do GTA salva'); }
+    if (sampOk(p)) { ok(p); return; }
+    call('findGame', p).then(function (f) { if (f) ok(f); else bad(); });
   });
 }
 $('pick').onclick = pickFolder;
@@ -143,7 +145,7 @@ $('nick').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('g
 
 // ---- instalar a data original
 function pickInstDir() {
-  call('pickFolder', 'Escolha onde instalar o Enclave Roleplay').then(function (p) {
+  call('pickFolder', { title: 'Escolha onde instalar o Enclave Roleplay', def: 'C:\\' }).then(function (p) {
     p = String(p || '').replace(/[\\\/]$/, ''); if (!p) return;
     if (!/enclave roleplay$/i.test(p)) p += '\\Enclave Roleplay';
     wr('instdir', p); refreshState();

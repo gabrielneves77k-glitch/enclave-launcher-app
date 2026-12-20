@@ -88,7 +88,17 @@ const H = {
   toggleFull: () => toggleFull(),
   openUrl: u => openUrl(u),
   confirm: async text => (await dialog.showMessageBox(win, { type: 'question', buttons: ['Continuar', 'Cancelar'], defaultId: 0, cancelId: 1, title: 'Enclave Launcher', message: text, noLink: true })).response === 0,
-  pickFolder: async title => { const r = await dialog.showOpenDialog(win, { title, properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? '' : r.filePaths[0]; },
+  pickFolder: async o => { const r = await dialog.showOpenDialog(win, { title: o.title, defaultPath: (o.def && fs.existsSync(o.def)) ? o.def : 'C:\\', properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? '' : r.filePaths[0]; },
+  findGame: d => {
+    // se escolheu a pasta de cima (ex.: C:\Games), procura o samp.exe até 3 níveis abaixo
+    const walk = (p, n) => {
+      if (fs.existsSync(path.join(p, 'samp.exe'))) return p;
+      if (n === 0) return '';
+      try { for (const f of fs.readdirSync(p, { withFileTypes: true })) { if (f.isDirectory()) { const r = walk(path.join(p, f.name), n - 1); if (r) return r; } } } catch (e) {}
+      return '';
+    };
+    return walk(d, 3);
+  },
   getAutostart: () => app.getLoginItemSettings().openAtLogin,
   setAutostart: on => { app.setLoginItemSettings({ openAtLogin: !!on }); return app.getLoginItemSettings().openAtLogin; },
   rpcStart: () => rpc && rpc.begin(),
