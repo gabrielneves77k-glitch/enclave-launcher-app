@@ -76,12 +76,24 @@ function sync(g, force, done, quick) {
   call('sync', { gta: g, force: force, quick: quick, have: rd('ver') }).then(function (r) { busy = false; if (!r.ok) lastErr = r.err; done(r); })
     .catch(function (e) { busy = false; lastErr = String(e.message || e); done({ ok: false, err: lastErr }); });
 }
-function showNotes(r, next) {
-  var items = String(r.aviso || '').split('|'), h = '';
+function showBox(title, aviso, next) {
+  var items = String(aviso || '').split('|'), h = '';
   for (var i = 0; i < items.length; i++) { var t = items[i].replace(/^\s+|\s+$/g, ''); if (t) h += '<li>' + esc(t) + '</li>'; }
   if (!h) h = '<li>Arquivos do jogo atualizados.</li>';
-  $('mv').innerHTML = 'DATA V' + esc(r.ver); $('ml').innerHTML = h; $('mo').style.display = 'block'; modal(true);
+  $('mv').innerHTML = esc(title); $('ml').innerHTML = h; $('mo').style.display = 'block'; modal(true);
   $('mok').onclick = function () { $('mo').style.display = 'none'; modal(false); if (next) next(); };
+}
+function showNotes(r, next) { showBox('DATA V' + r.ver, r.aviso, next); }
+function vcmp(a, b) { var x = String(a).split('.'), y = String(b).split('.'); for (var i = 0; i < 3; i++) { var d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0); if (d) return d; } return 0; }
+function showAnnouncements(m) {
+  var steps = [], L = m.launcher, A = m.anuncio;
+  if (L && L.versao && vcmp(L.versao, CFG.versaoLauncher) > 0 && rd('lnc') != String(L.versao)) steps.push(function (next) {
+    showBox('NOVA VERSÃO DO LAUNCHER V' + L.versao, L.aviso || 'Existe uma versão nova do launcher.|Clique em OK para abrir a página de download.', function () { wr('lnc', L.versao); if (L.url) openUrl(L.url); next(); });
+  });
+  if (A && A.id && rd('anuncio') != String(A.id)) steps.push(function (next) {
+    showBox(String(A.titulo || 'AVISO').toUpperCase(), A.texto || '', function () { wr('anuncio', A.id); next(); });
+  });
+  (function run() { var s = steps.shift(); if (s) s(run); })();
 }
 function applyResult(r, next, quick) {
   var prev = rd('ver'), changed = (r.ver && r.ver != prev);
@@ -139,7 +151,10 @@ $('go').onclick = function () {
   if (!/^[A-Za-z0-9_\[\]\.\$=@\(\)]{3,20}$/.test(n)) { st('Nick inválido (3 a 20 caracteres, sem espaços).', true); return; }
   if (!sampOk(g)) { st('Instale o jogo primeiro.', true); refreshState(); return; }
   wr('nick', n);
-  if (CFG.updateUrl) update(g); else startGame(g);
+  call('manifest').then(function (m) {
+    if (m.ok) $('sn').innerHTML = esc(m.servidor.nome);
+    if (CFG.updateUrl) update(g); else startGame(g);
+  });
 };
 $('nick').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('go').click(); });
 
@@ -193,4 +208,5 @@ log('GAME', gameOk() ? 'pasta do jogo: ' + rd('gta') : 'jogo ainda nao instalado
 $('rg').onclick = function () { openUrl(CFG.links.regras); };
 Object.keys(CFG.links).forEach(function (k) { var e = $('s_' + k); if (e) e.onclick = function () { openUrl(CFG.links[k]); }; });
 poll(); setInterval(poll, 20000); rpcStart();
+call('manifest').then(function (m) { if (!m.ok) return; $('sn').innerHTML = esc(m.servidor.nome); poll(); showAnnouncements(m); });
 })();

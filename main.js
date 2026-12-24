@@ -42,6 +42,15 @@ catch (e) {
     } catch (e2) {}
   }
 }
+function applyServer(s) {
+  const ip = String(s.ip || '').trim(), porta = Number(s.porta) || CFG.porta;
+  if (!/^[A-Za-z0-9.\-]{3,100}$/.test(ip) || !(porta >= 1 && porta <= 65535)) { log('SERVIDOR', 'ip/porta invalidos no versao.json, ignorado', 'ERRO'); return; }
+  const nome = s.nome ? String(s.nome).slice(0, 40) : CFG.servidor;
+  if (ip !== CFG.ip || porta !== CFG.porta || nome !== CFG.servidor) log('SERVIDOR', `servidor atualizado: ${CFG.ip}:${CFG.porta} -> ${ip}:${porta}`);
+  CFG.ip = ip; CFG.porta = porta; CFG.servidor = nome;
+  store.srv = JSON.stringify({ ip, porta, nome }); saveStore();
+}
+try { if (store.srv) applyServer(JSON.parse(store.srv)); } catch (e) {}
 function saveStore() { try { fs.mkdirSync(path.dirname(STORE), { recursive: true }); fs.writeFileSync(STORE, JSON.stringify(store, null, 1)); } catch (e) { log('CFG', 'nao salvou config: ' + e.message, 'ERRO'); } }
 
 // ---------- janela
@@ -70,7 +79,7 @@ function send(ch, d) { if (win && !win.isDestroyed()) win.webContents.send(ch, d
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => {
   createWindow();
-  log('LAUNCHER', `===== Launcher v${CFG.versaoLauncher} iniciado | ${os.release()} | data ${store.ver || 'nenhuma'}`);
+  log('LAUNCHER', `===== Launcher v${CFG.versaoLauncher} iniciado | ${os.release()} | data ${store.ver || 'nenhuma'} | servidor ${CFG.ip}:${CFG.porta}`);
   rpc = new core.Rpc(CFG.discordClientId, CFG.discord.convite, t => log('RPC', t));
 });
 app.on('window-all-closed', () => { if (rpc) rpc.stop(); app.quit(); });
@@ -105,6 +114,13 @@ const H = {
   rpcStop: () => rpc && rpc.stop(),
   rpcSet: a => rpc && rpc.set(a[0], a[1]),
   post: o => { if (CFG.relatorioUrl) enet.fetch(CFG.relatorioUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }).catch(() => {}); },
+  manifest: async () => {
+    try {
+      const j = await Promise.race([core.getJson(CFG.updateUrl + 'versao.json?' + Date.now()), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo esgotado')), 5000))]);
+      if (j.servidor) applyServer(j.servidor);
+      return { ok: true, servidor: { ip: CFG.ip, porta: CFG.porta, nome: CFG.servidor }, anuncio: j.anuncio || null, launcher: j.launcher || null };
+    } catch (e) { log('SERVIDOR', 'nao leu o versao.json: ' + e.message, 'ERRO'); return { ok: false }; }
+  },
   poll: () => core.queryServer(CFG.ip, CFG.porta),
   openLogs: () => { try { fs.mkdirSync(LOGDIR, { recursive: true }); } catch (e) {} log('LOGS', 'pasta de logs aberta pelo jogador'); if (fs.existsSync(LOGF)) shell.showItemInFolder(LOGF); else shell.openPath(LOGDIR); return true; },
   shortcut: () => {

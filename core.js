@@ -30,6 +30,7 @@ function sha256File(p) {
     s.on('data', d => h.update(d)); s.on('error', rej); s.on('end', () => res(h.digest('hex').toUpperCase()));
   });
 }
+exports.getJson = getJson;
 const exists = p => fs.existsSync(p);
 function safe(root, base, rel) {
   const p = path.resolve(base, rel), r = path.resolve(root);
@@ -186,12 +187,12 @@ exports.Rpc = class {
   frame(op, o) { const b = Buffer.from(JSON.stringify(o), 'utf8'), h = Buffer.alloc(8); h.writeInt32LE(op, 0); h.writeInt32LE(b.length, 4); return Buffer.concat([h, b]); }
   async tick() {
     if (this.sock || this.busy) return; this.busy = true;
-    let s = null;
+    let s = null; const codes = [];
     for (let i = 0; i < 10 && !s; i++) {
-      s = await new Promise(r => { const c = net.connect('\\\\.\\pipe\\discord-ipc-' + i); c.once('connect', () => r(c)); c.once('error', () => r(null)); });
+      s = await new Promise(r => { const c = net.connect('\\\\.\\pipe\\discord-ipc-' + i); c.once('connect', () => r(c)); c.once('error', e => { codes.push(i + ':' + (e.code || e.message)); r(null); }); });
     }
     this.busy = false;
-    if (!s) { if (!this.nf) { this.nf = true; this.log('nao conseguiu conectar ao discord (ele esta aberto?)'); } return; }
+    if (!s) { const k = codes.join(' '); if (this.nf !== k) { this.nf = k; this.log('nao conseguiu conectar ao discord. erros: ' + k); } return; }
     this.nf = false; this.sock = s; this.ready = false; this.last = null; this.buf = Buffer.alloc(0);
     this.log('discord encontrado, conectando');
     s.on('data', d => this.onData(s, d));
